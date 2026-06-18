@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Yassir Lachaal" />
+  <meta name="description" content="Yassir Lachaal — Développeur Fullstack & Designer Graphique/Multimédia. À l'intersection du code rigoureux, de la sémiotique visuelle et de la transformation digitale." />
+  <meta name="theme-color" content="#06070d" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Yassir Lachaal — Creative Developer & Designer" />
+  <meta property="og:description" content="Là où le code fullstack rencontre le design autodidacte et la sémiotique." />
+
+  <title>Yassir Lachaal — Creative Developer & Designer</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       0. DESIGN TOKENS
+    ===================================================================== */
+    :root {
+      /* Cinematic dark palette */
+      --bg-900: #06070d;
+      --bg-800: #0a0c16;
+      --bg-700: #11131f;
+      --surface: rgba(255, 255, 255, 0.025);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+
+      /* Surgical light / accents — the "dual identity" */
+      --ink: #eef1ff;            /* near-white text */
+      --ink-soft: #aeb3cc;       /* secondary text */
+      --ink-mute: #6b7194;       /* muted */
+      --code: #5eead4;           /* teal — the "logic / fullstack" axis */
+      --design: #c084fc;         /* violet — the "aesthetic / design" axis */
+      --hot: #ff7a59;            /* warm spotlight accent */
+      --grad-1: linear-gradient(120deg, #5eead4 0%, #818cf8 48%, #c084fc 100%);
+      --grad-soft: linear-gradient(120deg, rgba(94,234,212,.16), rgba(192,132,252,.16));
+
+      --radius: 18px;
+      --radius-lg: 26px;
+      --maxw: 1240px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --shadow: 0 30px 80px -30px rgba(0,0,0,.8);
+      --glow: 0 0 0 1px var(--line), 0 24px 60px -24px rgba(94,234,212,.18);
+    }
+
+    /* =====================================================================
+       1. RESET & BASE
+    ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      font-family: 'Sora', system-ui, sans-serif;
+      background: var(--bg-900);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      cursor: none;
+    }
+    @media (hover: none), (pointer: coarse) { body { cursor: auto; } }
+
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: none; border: none; background: none; color: inherit; }
+    ::selection { background: rgba(192,132,252,.35); color: #fff; }
+
+    /* Ambient grain + vignette over everything */
+    body::before {
+      content: "";
+      position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+      background:
+        radial-gradient(120% 90% at 50% -10%, transparent 55%, rgba(0,0,0,.55) 100%);
+      mix-blend-mode: multiply;
+    }
+    body::after {
+      content: "";
+      position: fixed; inset: -50%; z-index: 9991; pointer-events: none; opacity: .04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grain 8s steps(8) infinite;
+    }
+    @keyframes grain {
+      0%,100%{transform:translate(0,0)} 10%{transform:translate(-5%,-5%)}
+      30%{transform:translate(3%,-8%)} 50%{transform:translate(-4%,6%)}
+      70%{transform:translate(6%,3%)} 90%{transform:translate(-3%,4%)}
+    }
+
+    .container { width: min(100%, var(--maxw)); margin-inline: auto; padding: 0 5vw; }
+
+    /* =====================================================================
+       2. CUSTOM CURSOR
+    ===================================================================== */
+    .cursor-dot, .cursor-ring {
+      position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+      border-radius: 50%; transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+    }
+    .cursor-dot { width: 7px; height: 7px; background: #fff; }
+    .cursor-ring {
+      width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.6);
+      transition: width .3s var(--ease), height .3s var(--ease),
+                  background .3s var(--ease), border-color .3s var(--ease);
+    }
+    .cursor-ring.is-hover { width: 64px; height: 64px; background: rgba(255,255,255,.12); border-color: transparent; }
+    @media (hover: none), (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+    /* =====================================================================
+       3. PRELOADER
+    ===================================================================== */
+    .preloader {
+      position: fixed; inset: 0; z-index: 10000; background: var(--bg-900);
+      display: grid; place-items: center; gap: 1.5rem;
+    }
+    .preloader__brand {
+      font-family: 'Syne', sans-serif; font-weight: 800; letter-spacing: .2em;
+      font-size: clamp(1rem, 4vw, 1.6rem); text-transform: uppercase;
+      display: flex; gap: .15em; overflow: hidden;
+    }
+    .preloader__brand span { display: inline-block; transform: translateY(110%); }
+    .preloader__bar { width: min(60vw, 280px); height: 2px; background: var(--line); position: relative; overflow: hidden; }
+    .preloader__bar::after {
+      content: ""; position: absolute; inset: 0; width: 0%;
+      background: var(--grad-1);
+    }
+    .preloader__pct { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--ink-mute); }
+
+    /* =====================================================================
+       4. PARALLAX BACKDROP LAYERS
+    ===================================================================== */
+    .bg-layers { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(70px); opacity: .45;
+      will-change: transform;
+    }
+    .orb--1 { width: 46vw; height: 46vw; top: -8%; left: -6%;
+      background: radial-gradient(circle at 30% 30%, rgba(94,234,212,.55), transparent 70%); }
+    .orb--2 { width: 50vw; height: 50vw; bottom: -18%; right: -10%;
+      background: radial-gradient(circle at 60% 40%, rgba(192,132,252,.5), transparent 70%); }
+    .orb--3 { width: 34vw; height: 34vw; top: 38%; left: 52%;
+      background: radial-gradient(circle at 50% 50%, rgba(129,140,248,.4), transparent 70%); }
+
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(120% 80% at 50% 30%, #000 30%, transparent 80%);
+    }
+
+    /* =====================================================================
+       5. NAVIGATION
+    ===================================================================== */
+    header.nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      transition: background .4s var(--ease), backdrop-filter .4s var(--ease), border-color .4s;
+      border-bottom: 1px solid transparent;
+    }
+    header.nav.scrolled {
+      background: rgba(6,7,13,.72); backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav__inner { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0; }
+    .nav__logo {
+      font-family: 'Syne', sans-serif; font-size: 1.05rem;
+      display: flex; align-items: baseline; gap: .55rem;
+    }
+    .nav__logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--grad-1); box-shadow: 0 0 12px var(--code); align-self: center; flex-shrink: 0; }
+    .nav__logo .fn { font-weight: 800; letter-spacing: .005em; }
+    .nav__logo .ln { font-weight: 300; color: var(--ink-soft); letter-spacing: .26em; text-transform: uppercase; font-size: .72em; }
+    .nav__links { display: flex; gap: 2rem; align-items: center; }
+    .nav__links a {
+      font-size: .82rem; letter-spacing: .04em; color: var(--ink-soft); position: relative;
+      font-weight: 500; transition: color .3s;
+    }
+    .nav__links a::after {
+      content: ""; position: absolute; left: 0; bottom: -6px; height: 1px; width: 0;
+      background: var(--grad-1); transition: width .35s var(--ease);
+    }
+    .nav__links a:hover { color: var(--ink); }
+    .nav__links a:hover::after { width: 100%; }
+    .nav__cta {
+      padding: .6rem 1.2rem; border: 1px solid var(--line-strong); border-radius: 100px;
+      font-size: .8rem; font-weight: 600; transition: all .35s var(--ease); position: relative; overflow: hidden;
+    }
+    .nav__cta:hover { border-color: transparent; color: #06070d; }
+    .nav__cta span { position: relative; z-index: 2; }
+    .nav__cta::before {
+      content: ""; position: absolute; inset: 0; background: var(--grad-1);
+      transform: translateY(101%); transition: transform .4s var(--ease); z-index: 1;
+    }
+    .nav__cta:hover::before { transform: translateY(0); }
+
+    .nav__burger { display: none; flex-direction: column; gap: 5px; width: 30px; }
+    .nav__burger span { height: 2px; background: var(--ink); border-radius: 2px; transition: .35s var(--ease); }
+    .nav__burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav__burger.open span:nth-child(2) { opacity: 0; }
+    .nav__burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      position: fixed; inset: 0; z-index: 999; background: rgba(6,7,13,.96);
+      backdrop-filter: blur(20px); display: grid; place-content: center; gap: 1.4rem;
+      transform: translateY(-100%); transition: transform .6s var(--ease); text-align: center;
+    }
+    .mobile-menu.open { transform: translateY(0); }
+    .mobile-menu a { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 2rem; color: var(--ink-soft); }
+    .mobile-menu a:hover { color: var(--ink); }
+
+    /* =====================================================================
+       6. SECTION SHELL & TYPOGRAPHY HELPERS
+    ===================================================================== */
+    section { position: relative; padding: clamp(5rem, 12vh, 9rem) 0; }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: .76rem; letter-spacing: .28em;
+      text-transform: uppercase; color: var(--code); display: inline-flex; align-items: center; gap: .7rem;
+      margin-bottom: 1.4rem;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--code); display: inline-block; }
+    .eyebrow.design { color: var(--design); }
+    .eyebrow.design::before { background: var(--design); }
+
+    .section-title {
+      font-family: 'Syne', sans-serif; font-weight: 800; line-height: 1.02;
+      font-size: clamp(2.1rem, 6vw, 4rem); letter-spacing: -.02em; margin-bottom: 1.2rem;
+    }
+    .section-title .accent { background: var(--grad-1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--ink-soft); font-size: clamp(1rem, 1.6vw, 1.15rem); max-width: 60ch; }
+
+    /* Reveal base — GSAP animates from these states to visible.
+       body:not(.no-js) guarantees content is never stuck hidden. */
+    [data-reveal] { opacity: 0; transform: translateY(34px); }
+    [data-reveal="left"] { transform: translateX(-60px); }
+    [data-reveal="right"] { transform: translateX(60px); }
+    body:not(.no-js) [data-reveal] { opacity: 1; transform: none; }
+    .no-js [data-reveal] { opacity: 1; transform: none; }
+
+    /* =====================================================================
+       7. HERO
+    ===================================================================== */
+    .hero { min-height: 100svh; display: flex; align-items: center; padding-top: 7rem; overflow: hidden; }
+    .hero__grid {
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(2rem, 5vw, 5rem);
+      align-items: center; width: 100%;
+    }
+    .hero__status {
+      display: inline-flex; align-items: center; gap: .6rem; font-family: 'JetBrains Mono', monospace;
+      font-size: .74rem; color: var(--ink-soft); padding: .45rem .9rem; border: 1px solid var(--line);
+      border-radius: 100px; background: var(--surface); margin-bottom: 1.8rem;
+    }
+    .hero__status .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--code); box-shadow: 0 0 0 0 rgba(94,234,212,.6); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(94,234,212,.5)} 70%{box-shadow:0 0 0 10px rgba(94,234,212,0)} 100%{box-shadow:0 0 0 0 rgba(94,234,212,0)} }
+
+    .hero__title {
+      font-family: 'Syne', sans-serif; font-weight: 800; line-height: .98;
+      font-size: clamp(2.7rem, 8vw, 6rem); letter-spacing: -.03em; margin-bottom: 1.6rem;
+    }
+    .hero__title .line { display: block; overflow: hidden; }
+    .hero__title .line > span { display: inline-block; will-change: transform; }
+    .hero__title .grad { background: var(--grad-1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero__title .outline {
+      color: transparent; -webkit-text-stroke: 1.5px var(--ink-mute);
+    }
+
+    .hero__sub { color: var(--ink-soft); font-size: clamp(1rem, 1.7vw, 1.2rem); max-width: 46ch; margin-bottom: 2.4rem; }
+    .hero__sub b { color: var(--ink); font-weight: 600; }
+
+    .hero__roles { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 2.4rem; }
+    .chip {
+      font-family: 'JetBrains Mono', monospace; font-size: .72rem; letter-spacing: .04em;
+      padding: .42rem .85rem; border-radius: 100px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink-soft);
+    }
+    .chip.code { color: var(--code); border-color: rgba(94,234,212,.3); }
+    .chip.design { color: var(--design); border-color: rgba(192,132,252,.3); }
+
+    .hero__actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    .btn {
+      position: relative; overflow: hidden; padding: .95rem 1.6rem; border-radius: 100px;
+      font-weight: 600; font-size: .9rem; letter-spacing: .01em; display: inline-flex; align-items: center; gap: .6rem;
+      transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+    }
+    .btn-primary { color: #06070d; background: var(--grad-1); box-shadow: 0 14px 40px -14px rgba(94,234,212,.55); }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 22px 50px -16px rgba(129,140,248,.7); }
+    .btn-ghost { border: 1px solid var(--line-strong); color: var(--ink); }
+    .btn-ghost:hover { background: var(--surface-2); transform: translateY(-3px); }
+    .btn svg { width: 16px; height: 16px; transition: transform .3s var(--ease); }
+    .btn:hover svg { transform: translate(3px,-3px); }
+
+    /* Hero portrait — masked, textured frame */
+    .hero__portrait { position: relative; justify-self: center; width: 100%; max-width: 420px; }
+    .portrait-frame {
+      position: relative; aspect-ratio: 4/5; border-radius: var(--radius-lg);
+      overflow: hidden; border: 1px solid var(--line-strong);
+      background:
+        radial-gradient(120% 120% at 70% 0%, rgba(94,234,212,.16), transparent 55%),
+        radial-gradient(120% 120% at 0% 100%, rgba(192,132,252,.18), transparent 55%),
+        var(--bg-700);
+      box-shadow: var(--shadow);
+    }
+    /* Explicit photo placeholder — replace background-image to drop your photo */
+    .portrait-photo {
+      position: absolute; inset: 0;
+      background-image: var(--profile-photo, none);
+      background-size: cover; background-position: center;
+      display: grid; place-content: center; gap: .6rem; text-align: center; padding: 1.5rem;
+    }
+    .portrait-photo .ph-icon {
+      width: 64px; height: 64px; margin-inline: auto; border-radius: 50%;
+      border: 1px dashed var(--line-strong); display: grid; place-content: center; color: var(--ink-mute);
+    }
+    .portrait-photo .ph-label { font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: var(--ink-mute); letter-spacing: .12em; }
+    .portrait-photo .ph-hint { font-size: .68rem; color: var(--ink-mute); opacity: .7; }
+    /* scanline sheen */
+    .portrait-frame::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.08) 48%, transparent 60%);
+      transform: translateX(-100%); animation: sheen 6s ease-in-out infinite;
+    }
+    @keyframes sheen { 0%,60%{transform:translateX(-100%)} 80%,100%{transform:translateX(100%)} }
+
+    .portrait-badge {
+      position: absolute; padding: .7rem .95rem; border-radius: 14px; background: rgba(10,12,22,.8);
+      backdrop-filter: blur(10px); border: 1px solid var(--line); font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem; display: flex; align-items: center; gap: .5rem; box-shadow: var(--shadow);
+    }
+    .portrait-badge.tl { top: 14px; left: -22px; color: var(--code); }
+    .portrait-badge.br { bottom: 18px; right: -22px; color: var(--design); }
+    .portrait-badge .b-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .scroll-cue {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .6rem;
+      font-family: 'JetBrains Mono', monospace; font-size: .66rem; letter-spacing: .25em; color: var(--ink-mute);
+    }
+    .scroll-cue .track { width: 1px; height: 46px; background: var(--line-strong); position: relative; overflow: hidden; }
+    .scroll-cue .track::after { content:""; position:absolute; top:-50%; left:0; width:100%; height:50%; background: var(--code); animation: scrolldn 2s var(--ease) infinite; }
+    @keyframes scrolldn { 0%{top:-50%} 100%{top:100%} }
+
+    /* Marquee strip under hero */
+    .marquee { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.1rem 0; overflow: hidden; background: var(--surface); }
+    .marquee__track { display: flex; gap: 3rem; width: max-content; animation: scrollx 28s linear infinite; }
+    .marquee:hover .marquee__track { animation-play-state: paused; }
+    .marquee__track span { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--ink-mute); display: flex; align-items: center; gap: 3rem; white-space: nowrap; }
+    .marquee__track span::after { content: "✦"; color: var(--code); }
+    @keyframes scrollx { to { transform: translateX(-50%); } }
+
+    /* =====================================================================
+       8. ABOUT / VISION
+    ===================================================================== */
+    .about__grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+    .duality { display: grid; gap: 1.2rem; }
+    .duality__card {
+      position: relative; padding: 1.8rem; border-radius: var(--radius); border: 1px solid var(--line);
+      background: var(--surface); overflow: hidden; transition: transform .4s var(--ease), border-color .4s;
+    }
+    .duality__card:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+    .duality__card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; }
+    .duality__card.logic::before { background: var(--code); }
+    .duality__card.aesthetic::before { background: var(--design); }
+    .duality__card h3 { font-family: 'Syne', sans-serif; font-size: 1.25rem; margin-bottom: .5rem; display: flex; align-items: center; gap: .6rem; }
+    .duality__card.logic h3 .t { color: var(--code); }
+    .duality__card.aesthetic h3 .t { color: var(--design); }
+    .duality__card p { color: var(--ink-soft); font-size: .95rem; }
+    .duality__card code { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--ink-mute); }
+
+    .about__text p { color: var(--ink-soft); margin-bottom: 1.2rem; font-size: clamp(1rem, 1.5vw, 1.12rem); }
+    .about__text p .hi { color: var(--ink); font-weight: 600; }
+    .about__text p .code { color: var(--code); }
+    .about__text p .design { color: var(--design); }
+
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 2rem; }
+    .stat { padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .stat .num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(1.6rem,4vw,2.4rem); background: var(--grad-1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .stat .lab { font-size: .78rem; color: var(--ink-mute); margin-top: .2rem; }
+
+    /* =====================================================================
+       9. PROJECTS
+    ===================================================================== */
+    .projects__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .projects__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+
+    .pcard {
+      position: relative; border-radius: var(--radius-lg); border: 1px solid var(--line);
+      background: var(--surface); overflow: hidden; display: flex; flex-direction: column;
+      transition: transform .5s var(--ease), border-color .5s, box-shadow .5s;
+    }
+    .pcard:hover { transform: translateY(-6px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+
+    /* visual placeholder zone — swap with: style="--card-img:url('img.jpg')" */
+    .pcard__visual {
+      position: relative; aspect-ratio: 16/10; overflow: hidden;
+      background-image: var(--card-img, none); background-size: cover; background-position: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .pcard__visual .mesh {
+      position: absolute; inset: 0; opacity: .9;
+      transition: transform .8s var(--ease);
+    }
+    .pcard:hover .pcard__visual .mesh { transform: scale(1.08); }
+    /* centered placeholder hint — hidden once a real --card-img covers it */
+    .pcard__ph {
+      position: absolute; inset: 0; display: grid; place-content: center; gap: .55rem;
+      text-align: center; color: var(--ink-mute); pointer-events: none;
+    }
+    .pcard__ph .frame {
+      width: 52px; height: 52px; margin-inline: auto; border-radius: 13px;
+      border: 1px dashed var(--line-strong); display: grid; place-content: center;
+      background: rgba(6,7,13,.35); backdrop-filter: blur(4px);
+    }
+    .pcard__ph span { font-family: 'JetBrains Mono', monospace; font-size: .62rem; letter-spacing: .18em; }
+    .mesh.m1 { background: radial-gradient(80% 120% at 20% 10%, rgba(94,234,212,.35), transparent 60%), radial-gradient(80% 120% at 90% 80%, rgba(129,140,248,.4), transparent 60%), var(--bg-700); }
+    .mesh.m2 { background: radial-gradient(80% 120% at 80% 10%, rgba(192,132,252,.4), transparent 60%), radial-gradient(80% 120% at 10% 90%, rgba(255,122,89,.3), transparent 60%), var(--bg-700); }
+    .mesh.m3 { background: radial-gradient(90% 120% at 50% 0%, rgba(129,140,248,.4), transparent 60%), radial-gradient(70% 100% at 0% 100%, rgba(94,234,212,.3), transparent 60%), var(--bg-700); }
+    .mesh.m4 { background: radial-gradient(80% 120% at 30% 90%, rgba(192,132,252,.45), transparent 60%), radial-gradient(80% 120% at 90% 0%, rgba(94,234,212,.3), transparent 60%), var(--bg-700); }
+    .mesh.m5 { background: radial-gradient(100% 120% at 50% 120%, rgba(255,122,89,.35), transparent 55%), radial-gradient(70% 90% at 80% 0%, rgba(129,140,248,.35), transparent 60%), var(--bg-700); }
+
+    .pcard__visual .ph-tag {
+      position: absolute; bottom: 12px; left: 12px; font-family: 'JetBrains Mono', monospace;
+      font-size: .64rem; letter-spacing: .1em; color: var(--ink-soft); background: rgba(6,7,13,.55);
+      backdrop-filter: blur(6px); padding: .3rem .6rem; border-radius: 8px; border: 1px solid var(--line);
+    }
+    .pcard__visual .ico {
+      position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(6,7,13,.5); backdrop-filter: blur(8px); border: 1px solid var(--line);
+      display: grid; place-content: center; color: var(--ink);
+    }
+    .pcard__body { padding: 1.5rem; display: flex; flex-direction: column; flex: 1; }
+    .pcard__cat { font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--code); margin-bottom: .6rem; }
+    .pcard.alt .pcard__cat { color: var(--design); }
+    .pcard__title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.3rem; margin-bottom: .5rem; }
+    .pcard__desc { color: var(--ink-soft); font-size: .9rem; margin-bottom: 1.1rem; flex: 1; }
+    .pcard__tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pcard__tags span { font-family: 'JetBrains Mono', monospace; font-size: .66rem; color: var(--ink-mute); padding: .28rem .6rem; border: 1px solid var(--line); border-radius: 100px; }
+
+    /* =====================================================================
+       10. SKILLS & EXPERIENCE
+    ===================================================================== */
+    .skills__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem,5vw,4rem); align-items: start; }
+
+    .skillset { display: grid; gap: 1.6rem; }
+    .skillset__group h4 { font-family: 'JetBrains Mono', monospace; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: .9rem; display: flex; align-items: center; gap: .6rem; }
+    .skillset__group h4 .k { color: var(--code); }
+    .skillset__group h4 .d { color: var(--design); }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .skill-tags .s {
+      padding: .5rem .9rem; border-radius: 100px; border: 1px solid var(--line); background: var(--surface);
+      font-size: .82rem; color: var(--ink-soft); transition: all .3s var(--ease); cursor: none;
+    }
+    .skill-tags .s:hover { color: var(--ink); border-color: var(--line-strong); transform: translateY(-2px); background: var(--surface-2); }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 1.8rem; }
+    .timeline::before { content:""; position:absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: linear-gradient(var(--code), var(--design)); }
+    .tl-item { position: relative; padding-bottom: 1.8rem; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-item::before {
+      content:""; position:absolute; left: -1.8rem; top: 5px; width: 11px; height: 11px; border-radius: 50%;
+      background: var(--bg-900); border: 2px solid var(--code); transform: translateX(0);
+    }
+    .tl-item.alt::before { border-color: var(--design); }
+    .tl-item .date { font-family: 'JetBrains Mono', monospace; font-size: .7rem; color: var(--ink-mute); letter-spacing: .06em; }
+    .tl-item h5 { font-family: 'Syne', sans-serif; font-size: 1.05rem; margin: .25rem 0; }
+    .tl-item .org { font-size: .82rem; color: var(--code); margin-bottom: .35rem; }
+    .tl-item.alt .org { color: var(--design); }
+    .tl-item p { font-size: .85rem; color: var(--ink-soft); }
+    .tl-item .now { display: inline-block; font-family:'JetBrains Mono',monospace; font-size:.6rem; letter-spacing:.1em; color:#06070d; background: var(--grad-1); padding:.15rem .5rem; border-radius:100px; margin-left:.5rem; vertical-align: middle; }
+
+    /* =====================================================================
+       11. CONTACT
+    ===================================================================== */
+    .contact__wrap {
+      position: relative; border-radius: var(--radius-lg); border: 1px solid var(--line);
+      background:
+        radial-gradient(120% 100% at 0% 0%, rgba(94,234,212,.1), transparent 55%),
+        radial-gradient(120% 100% at 100% 100%, rgba(192,132,252,.12), transparent 55%),
+        var(--surface);
+      padding: clamp(2rem, 5vw, 4rem); overflow: hidden;
+    }
+    .contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem,5vw,4rem); align-items: start; }
+    .contact__info p { color: var(--ink-soft); margin-bottom: 2rem; max-width: 40ch; }
+    .contact__list { display: grid; gap: 1rem; }
+    .contact__list a, .contact__list div {
+      display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border: 1px solid var(--line);
+      border-radius: var(--radius); background: var(--surface); transition: all .35s var(--ease);
+    }
+    .contact__list a:hover { transform: translateX(6px); border-color: var(--line-strong); background: var(--surface-2); }
+    .contact__list .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-content: center; background: var(--grad-soft); color: var(--code); flex-shrink: 0; }
+    .contact__list .meta .l { font-size: .72rem; color: var(--ink-mute); }
+    .contact__list .meta .v { font-size: .9rem; color: var(--ink); }
+
+    .form { display: grid; gap: 1.1rem; }
+    .field { position: relative; }
+    .field input, .field textarea {
+      width: 100%; padding: 1rem 1.1rem; background: rgba(6,7,13,.5); border: 1px solid var(--line);
+      border-radius: 14px; color: var(--ink); font-family: inherit; font-size: .92rem; transition: border-color .3s, box-shadow .3s; resize: vertical;
+    }
+    .field input::placeholder, .field textarea::placeholder { color: var(--ink-mute); }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--code); box-shadow: 0 0 0 3px rgba(94,234,212,.12); }
+    .form .btn-primary { justify-content: center; }
+    .form__note { font-size: .74rem; color: var(--ink-mute); text-align: center; }
+    .form__note.ok { color: var(--code); }
+
+    /* =====================================================================
+       12. FOOTER
+    ===================================================================== */
+    footer { padding: 3rem 0 4rem; border-top: 1px solid var(--line); }
+    .footer__inner { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .footer__brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; }
+    .footer__socials { display: flex; gap: 1rem; }
+    .footer__socials a { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-content: center; color: var(--ink-soft); transition: all .35s var(--ease); }
+    .footer__socials a:hover { color: var(--ink); border-color: var(--line-strong); transform: translateY(-3px); }
+    .footer__copy { font-size: .76rem; color: var(--ink-mute); width: 100%; text-align: center; margin-top: 1.5rem; }
+    .footer__copy span { color: var(--code); }
+
+    .to-top {
+      position: fixed; bottom: 1.6rem; right: 1.6rem; z-index: 900; width: 48px; height: 48px; border-radius: 50%;
+      background: var(--grad-1); color: #06070d; display: grid; place-content: center; box-shadow: var(--shadow);
+      opacity: 0; transform: translateY(20px) scale(.8); transition: all .4s var(--ease); pointer-events: none;
+    }
+    .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+    /* =====================================================================
+       13. RESPONSIVE
+    ===================================================================== */
+    @media (max-width: 980px) {
+      .hero__grid { grid-template-columns: 1fr; gap: 3rem; }
+      .hero__portrait { order: -1; max-width: 320px; }
+      .portrait-badge.tl { left: 8px; } .portrait-badge.br { right: 8px; }
+      .about__grid, .skills__grid, .contact__grid { grid-template-columns: 1fr; }
+      .nav__links, .nav__cta { display: none; }
+      .nav__burger { display: flex; }
+    }
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: 1fr; }
+      .hero__title { font-size: clamp(2.4rem, 13vw, 3.4rem); }
+      .scroll-cue { display: none; }
+      .portrait-badge { font-size: .64rem; }
+    }
+
+    /* Performance: lighten heavy paints on mobile for a steady 60fps */
+    @media (max-width: 767px) {
+      body::after { display: none; }                 /* drop animated grain */
+      .orb { filter: blur(48px); opacity: .32; }      /* cheaper blur */
+      .portrait-frame::after { animation: none; }     /* no sheen repaint */
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+
+<body class="no-js">
+
+  <!-- ===== CUSTOM CURSOR ===== -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- ===== PRELOADER ===== -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__brand" id="plBrand">
+      <span>Y</span><span>A</span><span>S</span><span>S</span><span>I</span><span>R</span>
+    </div>
+    <div class="preloader__bar" id="plBar"></div>
+    <div class="preloader__pct" id="plPct">0%</div>
+  </div>
+
+  <!-- ===== PARALLAX BACKDROP ===== -->
+  <div class="bg-layers" aria-hidden="true">
+    <div class="orb orb--1" data-speed="0.18"></div>
+    <div class="orb orb--2" data-speed="0.28"></div>
+    <div class="orb orb--3" data-speed="0.12"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- ===== NAV ===== -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="#hero" class="nav__logo" data-cursor><span class="dot"></span><span class="fn">Yassir</span><span class="ln">Lachaal</span></a>
+      <nav class="nav__links">
+        <a href="#about" data-cursor>À propos</a>
+        <a href="#projects" data-cursor>Réalisations</a>
+        <a href="#skills" data-cursor>Expertise</a>
+        <a href="#contact" data-cursor>Contact</a>
+      </nav>
+      <a href="#contact" class="nav__cta" data-cursor><span>Travaillons ensemble</span></a>
+      <button class="nav__burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <!-- ===== MOBILE MENU ===== -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about">À propos</a>
+    <a href="#projects">Réalisations</a>
+    <a href="#skills">Expertise</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <main>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero">
+      <div class="container hero__grid">
+        <div class="hero__intro">
+          <span class="hero__status"><span class="pulse"></span>Disponible · Creative Developer & Designer · Oujda, MA</span>
+
+          <h1 class="hero__title">
+            <span class="line"><span>Je code la</span></span>
+            <span class="line"><span class="grad">logique.</span></span>
+            <span class="line"><span>Je dessine</span></span>
+            <span class="line"><span class="outline">l'émotion.</span></span>
+          </h1>
+
+          <p class="hero__sub">
+            <b>Yassir Lachaal</b> — un profil hybride : développeur <b>fullstack</b> à la
+            rigueur technique éprouvée et designer graphique <b>autodidacte</b> à la créativité
+            forgée sur le terrain. Une double expertise au service d'expériences numériques cohérentes.
+          </p>
+
+          <div class="hero__roles">
+            <span class="chip code">&lt;/&gt; Développement Fullstack</span>
+            <span class="chip design">◈ Design Graphique</span>
+            <span class="chip code">UI / UX Design</span>
+            <span class="chip design">Direction Artistique</span>
+            <span class="chip">Communication Digitale</span>
+          </div>
+
+          <div class="hero__actions">
+            <a href="#projects" class="btn btn-primary" data-cursor>
+              Voir mes réalisations
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+            </a>
+            <a href="#contact" class="btn btn-ghost" data-cursor>Me contacter</a>
+          </div>
+        </div>
+
+        <!-- Profile photo placeholder (masked / textured frame) -->
+        <div class="hero__portrait" data-tilt>
+          <div class="portrait-frame">
+            <!-- Place 'profile-photo.jpeg' à la racine. Pour changer l'image,
+                 modifie la variable --profile-photo ci-dessous. -->
+            <div class="portrait-photo" style="--profile-photo: url('profile-photo.jpeg');"></div>
+          </div>
+          <div class="portrait-badge tl"><span class="b-dot"></span>fullstack.dev</div>
+          <div class="portrait-badge br"><span class="b-dot"></span>visual.designer</div>
+        </div>
+      </div>
+
+      <div class="scroll-cue"><span>SCROLL</span><span class="track"></span></div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track" id="marquee">
+        <span>Développement Fullstack</span><span>UI/UX Design</span><span>Direction Artistique</span>
+        <span>Identité Visuelle</span><span>Transformation Digitale</span><span>Création Multimédia</span>
+        <span>Développement Fullstack</span><span>UI/UX Design</span><span>Direction Artistique</span>
+        <span>Identité Visuelle</span><span>Transformation Digitale</span><span>Création Multimédia</span>
+      </div>
+    </div>
+
+    <!-- ============ ABOUT / VISION ============ -->
+    <section id="about">
+      <div class="container about__grid">
+        <div class="about__visual" data-reveal="left">
+          <div class="duality">
+            <div class="duality__card logic" data-cursor>
+              <h3><span class="t">&lt;/&gt;</span> Le développeur</h3>
+              <p>Un code fullstack propre, structuré et maintenable. Du front-end soigné
+              aux architectures back-end robustes, avec le souci constant de la performance.</p>
+              <code>// rigueur &middot; structure &middot; fiabilité</code>
+            </div>
+            <div class="duality__card aesthetic" data-cursor>
+              <h3><span class="t">◈</span> Le designer</h3>
+              <p>Une création graphique entièrement autodidacte, affûtée sur le terrain :
+              identités de marque, interfaces et supports, du concept à la livraison.</p>
+              <code>// créativité &middot; sens &middot; impact</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="about__text" data-reveal="right">
+          <span class="eyebrow design">À propos</span>
+          <h2 class="section-title">Deux disciplines,<br><span class="accent">une vision unique.</span></h2>
+          <p>
+            Je conçois des produits numériques là où <span class="code">la rigueur du
+            développement fullstack</span> rencontre <span class="design">la créativité du design
+            graphique</span>. Deux disciplines qui, chez moi, ne s'opposent jamais : le code
+            construit la structure, le design lui donne du sens.
+          </p>
+          <p>
+            Côté technique, je développe en <span class="hi">fullstack</span>, du front-end
+            jusqu'aux services back-end. Côté création, mes compétences sont
+            <span class="hi">entièrement autodidactes</span>, forgées en startup — là où il faut
+            concevoir, coder et livrer une identité complète dans le même élan.
+          </p>
+          <p>
+            Mon <span class="hi">Master 1 en Communication & Transformation Numérique</span>
+            structure cette double pratique : une lecture stratégique du message et une attention
+            constante à l'expérience, avec la conviction qu'un produit réussi raconte une histoire
+            cohérente, <span class="code">du pixel</span> à <span class="design">la ligne de code</span>.
+          </p>
+
+          <div class="stats">
+            <div class="stat" data-cursor><div class="num" data-count="10">0</div><div class="lab">ans entre code & design</div></div>
+            <div class="stat" data-cursor><div class="num" data-count="2">0</div><div class="lab">disciplines fusionnées</div></div>
+            <div class="stat" data-cursor><div class="num" data-count="15" data-suffix="+">0</div><div class="lab">technologies maîtrisées</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section id="projects">
+      <div class="container">
+        <div class="projects__head">
+          <div data-reveal="left">
+            <span class="eyebrow">Réalisations</span>
+            <h2 class="section-title">Projets <span class="accent">sélectionnés</span></h2>
+          </div>
+          <p class="lead" data-reveal="right">Une sélection de projets, du développement d'applications
+          à la création d'identités visuelles — chaque carte accueille votre propre image.</p>
+        </div>
+
+        <div class="projects__grid">
+
+          <!-- 1 -->
+          <article class="pcard" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m1"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Développement Web · SaaS</div>
+              <h3 class="pcard__title">Nexa — Plateforme SaaS</h3>
+              <p class="pcard__desc">Application web fullstack de pilotage d'activité : authentification,
+              gestion des rôles et tableaux de bord temps réel pour les équipes.</p>
+              <div class="pcard__tags"><span>React</span><span>Node.js</span><span>MongoDB</span></div>
+            </div>
+          </article>
+
+          <!-- 2 -->
+          <article class="pcard alt" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m2"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Identité Visuelle · Branding</div>
+              <h3 class="pcard__title">Maison Lumen — Identité de marque</h3>
+              <p class="pcard__desc">Système d'identité complet : logotype, charte chromatique et
+              déclinaisons print &amp; digital pour une marque haut de gamme.</p>
+              <div class="pcard__tags"><span>Illustrator</span><span>InDesign</span><span>Branding</span></div>
+            </div>
+          </article>
+
+          <!-- 3 -->
+          <article class="pcard" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m3"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Mobile · Bien-être</div>
+              <h3 class="pcard__title">Sérénité — Application mobile</h3>
+              <p class="pcard__desc">Application de bien-être au quotidien : suivi des habitudes,
+              respiration guidée et parcours personnalisés, pensée pour une expérience apaisante.</p>
+              <div class="pcard__tags"><span>React Native</span><span>Firebase</span><span>UI Design</span></div>
+            </div>
+          </article>
+
+          <!-- 4 -->
+          <article class="pcard alt" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m4"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Direction Artistique · Print</div>
+              <h3 class="pcard__title">Vivace — Campagne 360°</h3>
+              <p class="pcard__desc">Direction artistique d'une campagne marketing déclinée de
+              l'affichage print aux supports digitaux, avec une ligne graphique unifiée.</p>
+              <div class="pcard__tags"><span>Photoshop</span><span>Prépresse</span><span>Social</span></div>
+            </div>
+          </article>
+
+          <!-- 5 -->
+          <article class="pcard" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m5"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Développement Web · E-commerce</div>
+              <h3 class="pcard__title">Atelier 21 — Boutique en ligne</h3>
+              <p class="pcard__desc">Expérience e-commerce sur mesure, du catalogue produit au
+              paiement sécurisé, avec une interface rapide et entièrement responsive.</p>
+              <div class="pcard__tags"><span>Next.js</span><span>Stripe</span><span>Tailwind</span></div>
+            </div>
+          </article>
+
+          <!-- 6 -->
+          <article class="pcard alt" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m1"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">UI / UX Design</div>
+              <h3 class="pcard__title">Horizon — Refonte d'expérience</h3>
+              <p class="pcard__desc">Audit et refonte UX d'une plateforme existante : du wireframe
+              au prototype haute-fidélité, pour une navigation plus claire et engageante.</p>
+              <div class="pcard__tags"><span>Figma</span><span>Adobe XD</span><span>Prototypage</span></div>
+            </div>
+          </article>
+
+          <!-- 7 -->
+          <article class="pcard" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m2"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Développement Web · Back-office</div>
+              <h3 class="pcard__title">Pulse — Interface d'administration</h3>
+              <p class="pcard__desc">Back-office élégant pour la gestion de contenus et la
+              visualisation d'indicateurs, conçu pour la productivité au quotidien.</p>
+              <div class="pcard__tags"><span>React</span><span>Express.js</span><span>REST API</span></div>
+            </div>
+          </article>
+
+          <!-- 8 -->
+          <article class="pcard alt" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m3"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Identité Culinaire · Branding</div>
+              <h3 class="pcard__title">Saveurs — Identité de restaurant</h3>
+              <p class="pcard__desc">Identité visuelle gourmande : logotype, cartes de menu,
+              packaging et signalétique, pensés comme une expérience de marque complète.</p>
+              <div class="pcard__tags"><span>Illustrator</span><span>InDesign</span><span>Print</span></div>
+            </div>
+          </article>
+
+          <!-- 9 -->
+          <article class="pcard" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m4"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Développement · Événementiel</div>
+              <h3 class="pcard__title">Convergence — Site événementiel</h3>
+              <p class="pcard__desc">Landing immersive pour un événement : animations sur-mesure,
+              programme interactif et billetterie intégrée, optimisée pour la conversion.</p>
+              <div class="pcard__tags"><span>JavaScript</span><span>GSAP</span><span>HTML/CSS</span></div>
+            </div>
+          </article>
+
+          <!-- 10 -->
+          <article class="pcard alt" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m5"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Multimédia · Motion</div>
+              <h3 class="pcard__title">Éclat — Habillage vidéo</h3>
+              <p class="pcard__desc">Habillage graphique et montage vidéo pour les réseaux sociaux :
+              titrages animés, transitions soignées et identité visuelle cohérente.</p>
+              <div class="pcard__tags"><span>Premiere Pro</span><span>Motion Design</span></div>
+            </div>
+          </article>
+
+          <!-- 11 -->
+          <article class="pcard" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m1"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Développement · CMS</div>
+              <h3 class="pcard__title">Studio — Site vitrine WordPress</h3>
+              <p class="pcard__desc">Site vitrine performant et éditable, optimisé pour le référencement
+              et entièrement responsive, livré avec un thème sur mesure.</p>
+              <div class="pcard__tags"><span>WordPress</span><span>PHP</span><span>SEO</span></div>
+            </div>
+          </article>
+
+          <!-- 12 -->
+          <article class="pcard alt" data-card data-cursor>
+            <div class="pcard__visual">
+              <div class="mesh m2"></div>
+              <div class="pcard__ph"><span class="frame"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><span>VOTRE IMAGE</span></div>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__cat">Application Métier · Gestion</div>
+              <h3 class="pcard__title">Examina — Gestion documentaire</h3>
+              <p class="pcard__desc">Logiciel de gestion et d'archivage : classement, recherche
+              avancée et traçabilité des documents, avec un parcours administratif simplifié.</p>
+              <div class="pcard__tags"><span>Windev</span><span>SQL</span><span>Métier</span></div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SKILLS & EXPERIENCE ============ -->
+    <section id="skills">
+      <div class="container">
+        <div style="margin-bottom:3rem;max-width:60ch" data-reveal="left">
+          <span class="eyebrow">Expertise & Parcours</span>
+          <h2 class="section-title">Compétences <span class="accent">& parcours</span></h2>
+          <p class="lead">À gauche, l'arsenal technique et créatif. À droite, un parcours présenté du plus récent au plus ancien — formation et expériences réunies.</p>
+        </div>
+
+        <div class="skills__grid">
+
+          <!-- Skills -->
+          <div class="skillset" data-reveal="left">
+            <div class="skillset__group">
+              <h4><span class="k">&lt;/&gt;</span> Front-end</h4>
+              <div class="skill-tags">
+                <span class="s">HTML5</span><span class="s">CSS3</span><span class="s">JavaScript</span>
+                <span class="s">TypeScript</span><span class="s">React.js</span>
+                <span class="s">Tailwind CSS</span><span class="s">Bootstrap</span>
+              </div>
+            </div>
+            <div class="skillset__group">
+              <h4><span class="k">&lt;/&gt;</span> Back-end & Mobile</h4>
+              <div class="skill-tags">
+                <span class="s">Node.js</span><span class="s">Express.js</span><span class="s">Python</span>
+                <span class="s">PHP</span><span class="s">C#</span><span class="s">ASP.Net</span><span class="s">VB.Net</span>
+                <span class="s">React Native</span><span class="s">Firebase</span><span class="s">API REST</span>
+              </div>
+            </div>
+            <div class="skillset__group">
+              <h4><span class="k">&lt;/&gt;</span> Bases de données & Outils</h4>
+              <div class="skill-tags">
+                <span class="s">MySQL</span><span class="s">SQL Server</span><span class="s">MongoDB</span>
+                <span class="s">HyperFileSQL</span><span class="s">Windev</span><span class="s">WordPress</span>
+                <span class="s">Git</span><span class="s">VS Code</span><span class="s">Notion</span><span class="s">Trello</span>
+              </div>
+            </div>
+            <div class="skillset__group">
+              <h4><span class="d">◈</span> Design & UI/UX</h4>
+              <div class="skill-tags">
+                <span class="s">Figma</span><span class="s">Adobe XD</span><span class="s">Photoshop</span>
+                <span class="s">Illustrator</span><span class="s">InDesign</span><span class="s">Premiere Pro</span>
+                <span class="s">Wireframing</span><span class="s">Prototypage</span><span class="s">Branding</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeline — ordre strictement chronologique (récent → ancien).
+               .alt = formation (violet) · sans alt = expérience (teal) -->
+          <div class="timeline" data-reveal="right">
+            <div class="tl-item alt">
+              <div class="date">2025 — En cours · Formation</div>
+              <h5>Master 1 · Communication & Transformation Numérique<span class="now">NOW</span></h5>
+              <div class="org">Université Mohammed Premier — Oujda</div>
+              <p>Approfondissement en stratégie de communication, culture numérique et transformation digitale.</p>
+            </div>
+            <div class="tl-item alt">
+              <div class="date">2024 — 2025 · Formation</div>
+              <h5>Licence Parcours d'excellence · Communication & Transformation Numérique</h5>
+              <div class="org">Université Mohammed Premier — Oujda</div>
+              <p>Parcours d'excellence alliant théorie de la communication et culture numérique.</p>
+            </div>
+            <div class="tl-item">
+              <div class="date">2020 — 2024 · Expérience</div>
+              <h5>Designer Graphique & Conducteur PAO</h5>
+              <div class="org">Beekom — Oujda</div>
+              <p>Design graphique et pilotage de la chaîne d'impression, du fichier prépresse au produit fini.</p>
+            </div>
+            <div class="tl-item">
+              <div class="date">2018 — 2020 · Expérience</div>
+              <h5>Designer Graphique & Développeur</h5>
+              <div class="org">MarkPro — Oujda</div>
+              <p>Création de visuels, identités de marque et développement d'applications sur mesure.</p>
+            </div>
+            <div class="tl-item alt">
+              <div class="date">2015 — 2017 · Formation</div>
+              <h5>Technicien Spécialisé · Développement Multimédia</h5>
+              <div class="org">ISTA — Oujda</div>
+              <p>Fondations du développement multimédia, du web et de la création numérique.</p>
+            </div>
+            <div class="tl-item">
+              <div class="date">2014 · Expérience</div>
+              <h5>Téléconseiller</h5>
+              <div class="org">Green Pacte — Casablanca</div>
+              <p>Relation client et communication, sens de l'écoute et de la reformulation.</p>
+            </div>
+            <div class="tl-item">
+              <div class="date">2014 · Stage</div>
+              <h5>Développeur — Application de gestion des archives</h5>
+              <div class="org">Me-Software — Rabat</div>
+              <p>Conception d'une application de gestion documentaire pour le classement et la traçabilité.</p>
+            </div>
+            <div class="tl-item alt">
+              <div class="date">2013 · Formation</div>
+              <h5>Certification produits PC-SOFT</h5>
+              <div class="org">PC-SOFT — Windev · HyperFileSQL</div>
+              <p>Maîtrise de l'environnement Windev et de la base de données HyperFileSQL.</p>
+            </div>
+            <div class="tl-item">
+              <div class="date">2013 · Stage de fin de formation</div>
+              <h5>Développeur — Gestion & anonymisation d'examens</h5>
+              <div class="org">FMPO — Oujda</div>
+              <p>Application de gestion des examens avec anonymisation des copies pour garantir l'équité.</p>
+            </div>
+            <div class="tl-item alt">
+              <div class="date">2011 — 2013 · Formation</div>
+              <h5>Technicien Spécialisé · Développement Informatique</h5>
+              <div class="org">ISTA — Oujda</div>
+              <p>Bases solides en développement logiciel, bases de données et projets métiers.</p>
+            </div>
+            <div class="tl-item alt">
+              <div class="date">2010 — 2011 · Formation</div>
+              <h5>Baccalauréat · Sciences de la Vie et de la Terre</h5>
+              <div class="org">Lycée Lalla Asmae — Oujda</div>
+              <p>Diplôme du secondaire, premier socle scientifique du parcours.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact">
+      <div class="container">
+        <div class="contact__wrap" data-reveal>
+          <div class="contact__grid">
+            <div class="contact__info">
+              <span class="eyebrow design">Contact</span>
+              <h2 class="section-title">Construisons<br><span class="accent">quelque chose.</span></h2>
+              <p>Un projet à l'intersection du code et du design ? Une idée à structurer,
+              une marque à incarner, une interface à concevoir ? Écrivez-moi.</p>
+
+              <div class="contact__list">
+                <a href="mailto:Lachaalyassir@gmail.com" data-cursor>
+                  <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+                  <span class="meta"><span class="l">Email</span><span class="v">Lachaalyassir@gmail.com</span></span>
+                </a>
+                <a href="tel:+212670535373" data-cursor>
+                  <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+                  <span class="meta"><span class="l">Téléphone</span><span class="v">+212 6 70 53 53 73</span></span>
+                </a>
+                <div data-cursor>
+                  <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                  <span class="meta"><span class="l">Localisation</span><span class="v">Oujda, Maroc</span></span>
+                </div>
+              </div>
+            </div>
+
+            <form class="form" id="contactForm" novalidate>
+              <div class="field"><input type="text" name="name" placeholder="Votre nom" required /></div>
+              <div class="field"><input type="email" name="email" placeholder="Votre email" required /></div>
+              <div class="field"><input type="text" name="subject" placeholder="Sujet" /></div>
+              <div class="field"><textarea name="message" rows="5" placeholder="Parlez-moi de votre projet…" required></textarea></div>
+              <button type="submit" class="btn btn-primary" data-cursor>
+                Envoyer le message
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              </button>
+              <p class="form__note" id="formNote">Vos informations restent confidentielles.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="container footer__inner">
+      <div class="footer__brand">Yassir Lachaal<span style="color:var(--code)">.</span></div>
+      <div class="footer__socials">
+        <a href="mailto:Lachaalyassir@gmail.com" aria-label="Email" data-cursor><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+        <a href="#" aria-label="LinkedIn" data-cursor><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 0 5 8.5a2.5 2.5 0 0 0-.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.8-2.05 3.7-2.05 3.96 0 4.7 2.6 4.7 6V21h-4v-5.3c0-1.26-.02-2.9-1.77-2.9-1.77 0-2.04 1.38-2.04 2.8V21H9z"/></svg></a>
+        <a href="#" aria-label="GitHub" data-cursor><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+        <a href="tel:+212670535373" aria-label="Téléphone" data-cursor><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
+      </div>
+    </div>
+    <div class="container"><p class="footer__copy">Conçu & codé par <span>Yassir Lachaal</span> · Creative Developer & Designer · © <span id="year"></span></p></div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="Haut de page" data-cursor>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <!-- ===== GSAP via CDN ===== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+  (function () {
+    'use strict';
+    document.body.classList.remove('no-js');
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    const hasGSAP = typeof window.gsap !== 'undefined';
+    if (hasGSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---------- PRELOADER ---------- */
+    const pre = document.getElementById('preloader');
+    const bar = document.getElementById('plBar');
+    const pct = document.getElementById('plPct');
+    const brandSpans = document.querySelectorAll('#plBrand span');
+
+    function finishPreload() {
+      if (hasGSAP && !prefersReduced) {
+        gsap.to(pre, { yPercent: -100, duration: 1, ease: 'power4.inOut',
+          onComplete: () => { pre.style.display = 'none'; introAnim(); } });
+      } else {
+        pre.style.display = 'none'; introAnim();
+      }
+    }
+
+    if (hasGSAP && !prefersReduced) {
+      gsap.to(brandSpans, { y: 0, duration: .8, stagger: .06, ease: 'power3.out', delay: .1 });
+    } else {
+      brandSpans.forEach(s => s.style.transform = 'translateY(0)');
+    }
+
+    let prog = 0;
+    const tick = setInterval(() => {
+      prog += Math.random() * 18;
+      if (prog >= 100) { prog = 100; clearInterval(tick); setTimeout(finishPreload, 250); }
+      pct.textContent = Math.floor(prog) + '%';
+      // paint the progress bar fill directly (avoids ::after width manipulation)
+      bar.style.background = `linear-gradient(90deg, #5eead4 0%, #818cf8 ${prog/2}%, #c084fc ${prog}%, rgba(255,255,255,.08) ${prog}%)`;
+    }, 140);
+
+    /* ---------- INTRO (hero) ---------- */
+    function introAnim() {
+      if (!hasGSAP || prefersReduced) return;
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+      tl.from('.hero__title .line > span', { yPercent: 110, duration: 1.1, stagger: .12 })
+        .from('.hero__status', { y: 20, opacity: 0, duration: .8 }, '-=.8')
+        .from('.hero__sub', { y: 24, opacity: 0, duration: .8 }, '-=.7')
+        .from('.hero__roles .chip', { y: 18, opacity: 0, duration: .6, stagger: .07 }, '-=.6')
+        .from('.hero__actions .btn', { y: 18, opacity: 0, duration: .6, stagger: .1 }, '-=.5')
+        .from('.hero__portrait', { y: 40, opacity: 0, scale: .96, duration: 1.1 }, '-=1')
+        .from('.portrait-badge', { opacity: 0, scale: .6, duration: .5, stagger: .12 }, '-=.5')
+        .from('.scroll-cue', { opacity: 0, duration: .6 }, '-=.3');
+    }
+
+    /* ---------- CUSTOM CURSOR ---------- */
+    if (!isTouch) {
+      const dot = document.querySelector('.cursor-dot');
+      const ring = document.querySelector('.cursor-ring');
+      let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+      window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY;
+        dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`; });
+      (function loop(){ rx += (mx-rx)*.18; ry += (my-ry)*.18;
+        ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+        requestAnimationFrame(loop); })();
+      document.querySelectorAll('[data-cursor], a, button').forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('is-hover'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('is-hover'));
+      });
+    }
+
+    /* ---------- NAV ---------- */
+    const nav = document.getElementById('nav');
+    const toTop = document.getElementById('toTop');
+    const onScroll = () => {
+      nav.classList.toggle('scrolled', scrollY > 40);
+      toTop.classList.toggle('show', scrollY > 600);
+    };
+    onScroll(); addEventListener('scroll', onScroll, { passive: true });
+    toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+
+    /* burger */
+    const burger = document.getElementById('burger');
+    const mm = document.getElementById('mobileMenu');
+    const toggleMenu = () => { burger.classList.toggle('open'); mm.classList.toggle('open'); };
+    burger.addEventListener('click', toggleMenu);
+    mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      burger.classList.remove('open'); mm.classList.remove('open');
+    }));
+
+    /* ============================================================
+       SCROLL ANIMATION ENGINE — ample, dynamic, scroll-interpolated.
+       - Section blocks & cards enter from far on the sides (x ±200),
+         tied to scroll with scrub:1 → wide, fluid, GPU-only motion.
+       - Hero text and photo travel vertically at DISTINCT speeds.
+       - Background orbs = strong multi-layer parallax depth.
+       - gsap.matchMedia tunes amplitude per device; reduced amplitude
+         on mobile keeps it perfectly smooth. Transform/opacity only.
+    ============================================================ */
+    const revealEls = gsap.utils ? gsap.utils.toArray('[data-reveal]') : [...document.querySelectorAll('[data-reveal]')];
+    const cardEls   = gsap.utils ? gsap.utils.toArray('[data-card]')   : [...document.querySelectorAll('[data-card]')];
+
+    if (hasGSAP && !prefersReduced) {
+      gsap.config({ force3D: true });
+      ScrollTrigger.config({ ignoreMobileResize: true });
+
+      const mmq = gsap.matchMedia();
+
+      mmq.add(
+        { isDesktop: '(min-width: 768px)', isMobile: '(max-width: 767px)' },
+        (ctx) => {
+          const isDesktop = ctx.conditions.isDesktop;
+          const AMP = isDesktop ? 200 : 120;   // horizontal entrance distance
+
+          /* --- Section reveals: wide directional entrance, scrubbed --- */
+          revealEls.forEach(el => {
+            const dir = el.dataset.reveal;
+            const v = { autoAlpha: 0, ease: 'none', overwrite: 'auto',
+              scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 55%', scrub: 1 } };
+            if (dir === 'left')       v.x = -AMP;
+            else if (dir === 'right') v.x = AMP;
+            else                      v.y = 90;
+            gsap.from(el, v);
+          });
+
+          /* --- Project cards: alternating wide horizontal entrance --- */
+          cardEls.forEach((card, i) => {
+            gsap.from(card, {
+              x: i % 2 === 0 ? -AMP : AMP, autoAlpha: 0, ease: 'none', overwrite: 'auto',
+              scrollTrigger: { trigger: card, start: 'top 96%', end: 'top 62%', scrub: 1 }
+            });
+          });
+
+          /* --- HERO parallax: text & photo at clearly distinct speeds --- */
+          gsap.to('.hero__intro', { yPercent: isDesktop ? -34 : -18, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } });
+          gsap.to('.hero__portrait', { yPercent: isDesktop ? 60 : 32, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } });
+
+          /* --- Background orbs: strong multi-layer depth --- */
+          gsap.utils.toArray('.orb').forEach(orb => {
+            const speed = parseFloat(orb.dataset.speed) || .2;
+            gsap.to(orb, { yPercent: speed * (isDesktop ? 340 : 200), ease: 'none',
+              scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1 } });
+          });
+
+          /* --- Pointer-driven depth on orbs (fine-pointer desktop only) --- */
+          if (isDesktop && !isTouch) {
+            const orbs = gsap.utils.toArray('.orb');
+            const qx = orbs.map(o => gsap.quickTo(o, 'x', { duration: .9, ease: 'power3' }));
+            const qy = orbs.map(o => gsap.quickTo(o, 'y', { duration: .9, ease: 'power3' }));
+            const onMove = e => {
+              const cx = e.clientX / innerWidth - .5, cy = e.clientY / innerHeight - .5;
+              orbs.forEach((o, i) => { const d = (i + 1) * 22; qx[i](cx * d); qy[i](cy * d); });
+            };
+            window.addEventListener('mousemove', onMove, { passive: true });
+            return () => window.removeEventListener('mousemove', onMove);
+          }
+        }
+      );
+
+      // Recompute positions once everything (fonts/layout) is settled.
+      window.addEventListener('load', () => ScrollTrigger.refresh());
+      ScrollTrigger.refresh();
+
+    } else {
+      /* ===== Fallback: no GSAP or reduced motion — content stays visible
+         (body:not(.no-js) rule) and we just fade it in gently. ===== */
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) {
+          gsap && gsap.to ? gsap.to(e.target, { autoAlpha: 1, duration: .4 }) : (e.target.style.opacity = 1);
+          io.unobserve(e.target);
+        }});
+      }, { threshold: .12 });
+      revealEls.concat(cardEls).forEach(el => io.observe(el));
+    }
+
+    /* ---------- 3D TILT (hero portrait) ---------- */
+    const tiltEl = document.querySelector('[data-tilt]');
+    if (tiltEl && !isTouch && !prefersReduced) {
+      const frame = tiltEl.querySelector('.portrait-frame');
+      tiltEl.addEventListener('mousemove', e => {
+        const r = tiltEl.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - .5;
+        const py = (e.clientY - r.top) / r.height - .5;
+        frame.style.transform = `perspective(900px) rotateY(${px*10}deg) rotateX(${-py*10}deg)`;
+      });
+      tiltEl.addEventListener('mouseleave', () => {
+        frame.style.transform = 'perspective(900px) rotateY(0) rotateX(0)';
+      });
+      frame.style.transition = 'transform .4s var(--ease)';
+    }
+
+    /* ---------- COUNTERS ---------- */
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = +el.dataset.count;
+      const suffix = el.dataset.suffix || '';
+      const run = () => {
+        let cur = 0; const step = Math.max(1, Math.ceil(target / 40));
+        const t = setInterval(() => { cur += step; if (cur >= target) { cur = target; clearInterval(t); }
+          el.textContent = cur + suffix; }, 28);
+      };
+      if (hasGSAP && !prefersReduced) {
+        ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: run });
+      } else {
+        const io = new IntersectionObserver((en) => { en.forEach(x => { if (x.isIntersecting) { run(); io.disconnect(); } }); });
+        io.observe(el);
+      }
+    });
+
+    /* ---------- CONTACT FORM (front-only) ---------- */
+    const form = document.getElementById('contactForm');
+    const note = document.getElementById('formNote');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(form);
+      if (!data.get('name') || !data.get('email') || !data.get('message')) {
+        note.textContent = 'Merci de remplir le nom, l\'email et le message.';
+        note.classList.remove('ok'); return;
+      }
+      note.textContent = 'Message prêt ✓ — connectez votre service (EmailJS / Formspree / backend) pour l\'envoi.';
+      note.classList.add('ok');
+      form.reset();
+    });
+
+    /* ---------- SMOOTH ANCHORS ---------- */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const id = a.getAttribute('href');
+        if (id.length > 1) {
+          const t = document.querySelector(id);
+          if (t) { e.preventDefault(); t.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' }); }
+        }
+      });
+    });
+
+  })();
+  </script>
+</body>
+</html>
